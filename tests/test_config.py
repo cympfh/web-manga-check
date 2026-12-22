@@ -7,7 +7,6 @@ from web_manga_check.config import load_config
 # Audited active works remaining in config.toml, in original relative order.
 EXPECTED = [
     ("html", "児玉まりあ文学集成", "https://to-ti.in/product/mariakodama"),
-    ("rss", "上伊那ぼたん、酔へる姿は百合の花", "https://championcross.jp/series/ae4257e66bab5/rss"),
     ("rss", "山と食欲と私", "https://kuragebunch.com/rss/series/10834108156628842505"),
     ("rss", "働かないふたり", "https://kuragebunch.com/rss/series/10834108156628842496"),
     ("html", "邪神ちゃんドロップキック", "https://kirapo.jp/meteor/titles/jyashin"),
@@ -20,9 +19,9 @@ EXPECTED = [
 ]
 
 
-def test_audited_config_has_exactly_11_active_works(repo_root: Path) -> None:
+def test_audited_config_has_exactly_10_active_works(repo_root: Path) -> None:
     config = load_config(repo_root / "config.toml")
-    assert len(config.items) == 11
+    assert len(config.items) == 10
     got = [(item.type, item.name, item.url) for item in config.items]
     assert got == EXPECTED
 
