@@ -134,6 +134,8 @@ def extract_rss(item: Item, xml_text: str) -> list[Extracted]:
         if item.exclude and any(_pattern_matches(pat, haystack) for pat in item.exclude):
             continue
         filtered.append(entry)
+        # Match legacy script/check: keep only the latest matching feed entry.
+        break
     return filtered
 
 

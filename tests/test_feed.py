@@ -13,6 +13,7 @@ from web_manga_check.feed import (
     load_feed,
     merge_items,
     parse_rss_xml,
+    sanitize_xml_text,
     serialize_feed,
     write_feed,
 )
@@ -182,6 +183,47 @@ def test_xml_escaping_roundtrip() -> None:
     assert parsed.items[0].title == 'A & B <C> "D"'
     assert parsed.items[0].description == "foo <bar> & baz"
     assert parsed.items[0].link == "https://example.com/?q=1&x=2"
+
+
+def test_xml_control_characters_are_stripped() -> None:
+    dirty = "ok\x00\x08\x0b\x0c\x0e\x1fend"
+    assert sanitize_xml_text(dirty) == "okend"
+    feed = Feed(
+        items=[
+            FeedItem(
+                title="Title\x00X",
+                link="https://example.com/\x08ep",
+                description="desc\x0b\x0c\x1f",
+                pub_date="Tue, 22 Dec 2026 00:00:00 +0000",
+                guid="guid\x0e1",
+            )
+        ]
+    )
+    xml = serialize_feed(feed)
+    parsed_xml = ET.fromstring(xml)
+    assert parsed_xml.find("channel/item/title").text == "TitleX"
+    assert parsed_xml.find("channel/item/link").text == "https://example.com/ep"
+    assert parsed_xml.find("channel/item/description").text == "desc"
+    assert parsed_xml.find("channel/item/guid").text == "guid1"
+    # Round-trip parse must succeed; illegal controls would make ElementTree fail.
+    parsed = parse_rss_xml(xml.decode("utf-8"))
+    assert parsed.items[0].title == "TitleX"
+
+
+def test_atomic_write_sets_readable_permissions(tmp_path: Path) -> None:
+    rss_path = tmp_path / "rss.xml"
+    feed = Feed(
+        items=[
+            FeedItem(title="Work", link="https://example.com", description="desc", pub_date="d")
+        ]
+    )
+    write_feed(rss_path, feed)
+    assert rss_path.stat().st_mode & 0o777 == 0o644
+
+    rss_path.chmod(0o664)
+    feed.items[0].description = "again"
+    write_feed(rss_path, feed)
+    assert rss_path.stat().st_mode & 0o777 == 0o664
 
 
 def test_lenient_parser_for_unescaped_legacy_content() -> None:

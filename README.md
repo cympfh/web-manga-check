@@ -68,7 +68,7 @@ docker run --rm -p 127.0.0.1:8091:8091 \
   web-manga-check
 ```
 
-`rss.xml` の単一ファイル bind mount (`-v /host/rss.xml:/app/rss.xml`) と、ディレクトリ mount (`-v /host/dir:/data` と `RSS_PATH=/data/rss.xml`) の両方に対応しています。単一ファイル mount では atomic rename が失敗することがあるため、その場合はロック下で in-place 書き込みにフォールバックします。
+`rss.xml` の単一ファイル bind mount (`-v /host/rss.xml:/app/rss.xml`) と、ディレクトリ mount (`-v /host/dir:/data` と `RSS_PATH=/data/rss.xml`) の両方に対応しています。
 
 `docker compose up --build` でも起動できます。`docker-compose.yml` は `127.0.0.1:8091:8091` で待ち受け、必要なら `172.17.0.1:8091:8091` に切り替えられます。
 

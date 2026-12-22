@@ -49,13 +49,15 @@ def test_run_check_writes_rss_and_dedups(tmp_path: Path) -> None:
         return bodies[url]
 
     added = run_check(config, rss_path, max_items=100, fetcher=fetcher)
-    assert added == 4  # 2 rss episodes + 1 html + 1 json
+    assert added == 3  # 1 latest rss episode + 1 html + 1 json
     feed = load_feed(rss_path)
-    assert len(feed.items) == 4
+    assert len(feed.items) == 3
+    rss_links = [item.link for item in feed.items if item.title == "Series"]
+    assert rss_links == ["https://example.com/ep/2"]
 
     added_again = run_check(config, rss_path, max_items=100, fetcher=fetcher)
     assert added_again == 0
-    assert len(load_feed(rss_path).items) == 4
+    assert len(load_feed(rss_path).items) == 3
 
     bodies["https://example.com/html"] = '<html><p class="lastdate">2026-12-23</p></html>'
     bodies["https://example.com/api.json"] = '{"comic":{"episodes":[{"volume":"第4巻"}]}}'
@@ -88,3 +90,48 @@ def test_run_check_continues_after_item_errors(tmp_path: Path) -> None:
     feed = load_feed(rss_path)
     assert len(feed.items) == 1
     assert feed.items[0].title == "Good"
+
+
+def _large_rss_feed(count: int = 150) -> str:
+    items = "\n".join(
+        f"<item><title>Ep{i}</title><link>https://example.com/ep/{i}</link><guid>g{i}</guid></item>"
+        for i in range(count, 0, -1)
+    )
+    return f'<?xml version="1.0"?><rss version="2.0"><channel>{items}</channel></rss>'
+
+
+def test_run_check_rss_keeps_only_latest_and_does_not_evict_other_works(tmp_path: Path) -> None:
+    rss_path = tmp_path / "rss.xml"
+    config = Config(
+        items=(
+            Item(type="rss", name="Series", url="https://example.com/rss", link="{matched}"),
+            Item(
+                type="html",
+                name="HtmlWork",
+                url="https://example.com/html",
+                selector="p.lastdate",
+            ),
+        )
+    )
+    bodies = {
+        "https://example.com/rss": _large_rss_feed(150),
+        "https://example.com/html": HTML_BODY,
+    }
+
+    def fetcher(url: str) -> str:
+        return bodies[url]
+
+    added = run_check(config, rss_path, max_items=100, fetcher=fetcher)
+    assert added == 2
+    feed = load_feed(rss_path)
+    assert len(feed.items) == 2
+    titles = {item.title for item in feed.items}
+    assert titles == {"Series", "HtmlWork"}
+    series = next(item for item in feed.items if item.title == "Series")
+    assert series.link == "https://example.com/ep/150"
+
+    added_again = run_check(config, rss_path, max_items=100, fetcher=fetcher)
+    assert added_again == 0
+    feed_again = load_feed(rss_path)
+    assert len(feed_again.items) == 2
+    assert {item.title for item in feed_again.items} == {"Series", "HtmlWork"}

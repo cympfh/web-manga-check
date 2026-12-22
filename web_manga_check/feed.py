@@ -28,6 +28,8 @@ _TAG_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _FALLBACK_ERRNOS = {errno.EBUSY, errno.EXDEV, errno.EPERM, errno.EACCES}
+_XML_ILLEGAL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_DEFAULT_FILE_MODE = 0o644
 
 
 @dataclass
@@ -60,6 +62,11 @@ def empty_feed() -> Feed:
 
 def _text(value: str | None) -> str:
     return unescape((value or "").strip())
+
+
+def sanitize_xml_text(value: str | None) -> str:
+    """Strip XML 1.0 illegal control characters."""
+    return _XML_ILLEGAL_RE.sub("", value or "")
 
 
 def parse_rss_xml(xml_text: str) -> Feed:
@@ -141,7 +148,7 @@ def load_feed(path: str | Path) -> Feed:
 def serialize_feed(feed: Feed) -> bytes:
     rss = ET.Element("rss", version="2.0")
     channel = ET.SubElement(rss, "channel")
-    ET.SubElement(channel, "lastBuildDate").text = feed.last_build_date or rfc822_now()
+    ET.SubElement(channel, "lastBuildDate").text = sanitize_xml_text(feed.last_build_date or rfc822_now())
     ET.SubElement(channel, "generator").text = CHANNEL_GENERATOR
     ET.SubElement(channel, "title").text = CHANNEL_TITLE
     ET.SubElement(channel, "link").text = CHANNEL_LINK
@@ -149,12 +156,12 @@ def serialize_feed(feed: Feed) -> bytes:
 
     for item in feed.items:
         item_el = ET.SubElement(channel, "item")
-        ET.SubElement(item_el, "title").text = item.title
-        ET.SubElement(item_el, "link").text = item.link
+        ET.SubElement(item_el, "title").text = sanitize_xml_text(item.title)
+        ET.SubElement(item_el, "link").text = sanitize_xml_text(item.link)
         guid_el = ET.SubElement(item_el, "guid", isPermaLink="true")
-        guid_el.text = item.guid or item.link
-        ET.SubElement(item_el, "description").text = item.description
-        ET.SubElement(item_el, "pubDate").text = item.pub_date
+        guid_el.text = sanitize_xml_text(item.guid or item.link)
+        ET.SubElement(item_el, "description").text = sanitize_xml_text(item.description)
+        ET.SubElement(item_el, "pubDate").text = sanitize_xml_text(item.pub_date)
 
     ET.indent(rss, space="  ")
     xml = ET.tostring(rss, encoding="utf-8", xml_declaration=True)
@@ -209,6 +216,12 @@ def _write_inplace(path: Path, content: bytes) -> None:
         os.fsync(fh.fileno())
 
 
+def _target_mode(path: Path) -> int:
+    if path.exists():
+        return path.stat().st_mode & 0o777
+    return _DEFAULT_FILE_MODE
+
+
 def _write_atomic(path: Path, content: bytes) -> None:
     directory = path.parent if str(path.parent) else Path(".")
     directory.mkdir(parents=True, exist_ok=True)
@@ -219,6 +232,7 @@ def _write_atomic(path: Path, content: bytes) -> None:
             fh.write(content)
             fh.flush()
             os.fsync(fh.fileno())
+        os.chmod(tmp_path, _target_mode(path))
         os.replace(tmp_path, path)
     except Exception:
         try:

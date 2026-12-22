@@ -12,6 +12,7 @@ from charset_normalizer import from_bytes
 log = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT = 30
+MAX_BODY_BYTES = 10 * 1024 * 1024
 USER_AGENT = "web-manga-check/2.0 (+https://github.com/cympfh/web-manga-check)"
 _CHARSET_RE = re.compile(r"charset\s*=\s*['\"]?([^\s;'\"]+)", re.IGNORECASE)
 _META_CHARSET_RE = re.compile(
@@ -29,20 +30,48 @@ class FetchError(Exception):
     """Raised when a remote resource cannot be retrieved."""
 
 
-def fetch_bytes(url: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[bytes, Mapping[str, str]]:
+def fetch_bytes(
+    url: str,
+    timeout: float = DEFAULT_TIMEOUT,
+    max_bytes: int = MAX_BODY_BYTES,
+) -> tuple[bytes, Mapping[str, str]]:
     try:
         response = requests.get(
             url,
             timeout=timeout,
             headers={"User-Agent": USER_AGENT, "Accept": "*/*"},
             allow_redirects=True,
+            stream=True,
         )
     except requests.RequestException as exc:
         raise FetchError(f"request failed for {url}: {exc}") from exc
 
-    if response.status_code >= 400:
-        raise FetchError(f"{url} returned HTTP {response.status_code}")
-    return response.content, response.headers
+    try:
+        if response.status_code >= 400:
+            raise FetchError(f"{url} returned HTTP {response.status_code}")
+
+        content_length = response.headers.get("Content-Length")
+        if content_length:
+            try:
+                if int(content_length) > max_bytes:
+                    raise FetchError(f"{url} body exceeds {max_bytes} bytes")
+            except ValueError:
+                pass
+
+        chunks: list[bytes] = []
+        total = 0
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > max_bytes:
+                raise FetchError(f"{url} body exceeds {max_bytes} bytes")
+            chunks.append(chunk)
+        return b"".join(chunks), response.headers
+    except requests.RequestException as exc:
+        raise FetchError(f"request failed for {url}: {exc}") from exc
+    finally:
+        response.close()
 
 
 def _charset_from_content_type(content_type: str | None) -> str | None:

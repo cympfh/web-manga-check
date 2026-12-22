@@ -51,7 +51,7 @@ ATOM_SAMPLE = """<?xml version="1.0"?>
 def test_extract_rss_items_and_fields() -> None:
     item = Item(type="rss", name="Series", url="https://example.com/rss")
     entries = extract_rss(item, RSS_SAMPLE)
-    assert len(entries) == 3
+    assert len(entries) == 1
     assert entries[0].title == "第2話"
     assert entries[0].link == "https://example.com/ep/2"
     assert entries[0].guid == "https://example.com/ep/2"
@@ -79,7 +79,7 @@ def test_rss_include_exclude_filters() -> None:
     )
     entries = extract_rss(item, RSS_SAMPLE)
     links = [e.link for e in entries]
-    assert links == ["https://example.com/ep/2", "https://example.com/ep/1"]
+    assert links == ["https://example.com/ep/2"]
 
 
 def test_html_selector_text_and_attr() -> None:
@@ -181,6 +181,19 @@ def test_templates() -> None:
         url="https://example.com",
     )
     assert rendered == "作品: 第2話 https://example.com"
+
+
+def test_extract_rss_returns_only_latest_matching_entry() -> None:
+    items = "\n".join(
+        f"<item><title>Ep{i}</title><link>https://example.com/ep/{i}</link><guid>g{i}</guid></item>"
+        for i in range(150, 0, -1)
+    )
+    feed = f'<?xml version="1.0"?><rss version="2.0"><channel>{items}</channel></rss>'
+    item = Item(type="rss", name="Series", url="https://example.com/rss")
+    entries = extract_rss(item, feed)
+    assert len(entries) == 1
+    assert entries[0].link == "https://example.com/ep/150"
+    assert entries[0].title == "Ep150"
 
 
 def test_apply_filters_regex_and_substring() -> None:
