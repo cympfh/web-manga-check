@@ -1,5 +1,5 @@
 # web-manga-check 設定
-# config.cumin (master) から 1:1 で移行。作品名・URL は変更していない。
+# 完結作品を外し、継続中の作品だけを残した棚卸し後の設定。
 
 # [[items]]
 # type = "html"
@@ -13,44 +13,7 @@ name = "児玉まりあ文学集成"
 url = "https://to-ti.in/product/mariakodama"
 selector = "p.next a"
 attr = "href"
-
-[[items]]
-type = "html"
-name = "推しが武道館いってくれたら死ぬ"
-url = "http://comic-ryu.jp/_oshi/"
-selector = "p.lastdate"
-
-[[items]]
-type = "json"
-name = "僕の心のヤバイやつ"
-url = "https://mangacross.jp/api/comics/yabai.json"
-query = ".comic.episodes[0].volume"
-link = "https://mangacross.jp/comics/yabai"
-description = "{name}: https://mangacross.jp/comics/yabai"
-
-[[items]]
-type = "json"
-name = "潮が舞い子が舞い"
-url = "https://mangacross.jp/api/comics/shiomai.json"
-query = ".comic.episodes[0].volume"
-link = "https://mangacross.jp/comics/shiomai"
-description = "{name} https://mangacross.jp/comics/shiomai"
-
-[[items]]
-type = "json"
-name = "上伊那ぼたん、酔へる姿は百合の花"
-url = "https://mangacross.jp/api/comics/kamiinabotan.json"
-query = ".comic.episodes[0].volume"
-link = "https://mangacross.jp/comics/kamiinabotan"
-description = "{name} https://mangacross.jp/comics/kamiinabotan"
-
-[[items]]
-type = "json"
-name = "隣のお姉さんが好き"
-url = "https://mangacross.jp/api/comics/negasuki.json"
-query = ".comic.episodes[0].volume"
-link = "https://mangacross.jp/comics/negasuki"
-description = "{name} https://mangacross.jp/comics/negasuki"
+link = "{matched}"
 
 [[items]]
 type = "rss"
@@ -69,8 +32,9 @@ link = "{matched}"
 [[items]]
 type = "html"
 name = "邪神ちゃんドロップキック"
-url = "https://comic-meteor.jp/jyashin/"
-selector = "div.latest_info_box div.latest_info_date"
+url = "https://kirapo.jp/meteor/titles/jyashin"
+selector = "div.latest-episode-title"
+link = "https://kirapo.jp/meteor/titles/jyashin"
 
 [[items]]
 type = "rss"
@@ -80,84 +44,11 @@ include = ["https"]
 link = "{matched}"
 
 [[items]]
-type = "rss"
-name = "はなにあらし"
-url = "https://www.sunday-webry.com/rss/series/3269754496548915321"
-include = ["https"]
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "ヴァンピアーズ"
-url = "https://www.sunday-webry.com/rss/series/3269754496548915366"
-include = ["https"]
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "龍と苺"
-url = "https://www.sunday-webry.com/rss/series/3269754496548915247"
-include = ["https"]
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "少年のアビス"
-url = "https://tonarinoyj.jp/rss/series/10834108156765668012"
-include = ["https"]
-exclude = ["13933686331768523255"]
-link = "{matched}"
-
-[[items]]
-type = "html"
-name = "シメジ シミュレーション"
-url = "https://comic-walker.com/contents/detail/KDCW_MF06201465010000_68/"
-selector = "#detailIndex span.comicIndex-date"
-
-[[items]]
-type = "html"
-name = "安堂鍵乃子の暗号事件簿"
-url = "https://comic-walker.com/contents/detail/KDCW_KS02201972010000_68/"
-selector = "#detailIndex span.comicIndex-date"
-
-[[items]]
-type = "html"
+type = "json"
 name = "忍者と殺し屋のふたりぐらし"
-url = "https://comic-walker.com/contents/detail/KDCW_AM06202439010000_68/"
-selector = "#detailIndex span.comicIndex-date"
-
-[[items]]
-type = "html"
-name = "ルーツレポ"
-url = "https://nlab.itmedia.co.jp/nl/series/7103/"
-selector = "div.colBoxTitle a"
-attr = "href"
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "化物語"
-url = "https://pocket.shonenmagazine.com/rss/series/10834108156629369519"
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "恋とゲバルト"
-url = "https://comic-days.com/rss/series/3269754496467910066"
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "タコピーの原罪"
-url = "https://shonenjumpplus.com/rss/series/3269754496638370183"
-link = "{matched}"
-
-[[items]]
-type = "rss"
-name = "ハイパーインフレーション"
-url = "https://shonenjumpplus.com/rss/series/13933686331749163166"
-include = ["https"]
-link = "{matched}"
+url = "https://comic-walker.com/api/contents/details/work?workCode=KC_004464_S"
+query = ".latestEpisodes.result[0].title"
+link = "https://comic-walker.com/detail/KC_004464_S"
 
 [[items]]
 type = "rss"
@@ -166,51 +57,27 @@ url = "https://comic-days.com/rss/series/13932016480029378697"
 link = "{matched}"
 
 [[items]]
-type = "html"
-name = "鍋に弾丸を受けながら"
-url = "https://comic.webnewtype.com/contents/nabetama/"
-selector = "ul.contents__list--comic li.newest + li h2"
-link = "https://comic.webnewtype.com/contents/nabetama/"
-
-[[items]]
-type = "html"
-name = "淫獄団地"
-url = "https://seiga.nicovideo.jp/comic/46238"
-selector = "div.meta_info"
-include = ["更新"]
-link = "https://seiga.nicovideo.jp/comic/46238"
-
-[[items]]
 type = "json"
+name = "鍋に弾丸を受けながら"
+url = "https://comic-walker.com/api/contents/details/work?workCode=KC_003969_S"
+query = ".latestEpisodes.result[0].title"
+link = "https://comic-walker.com/detail/KC_003969_S"
+
+[[items]]
+type = "rss"
 name = "ヤマノススメ"
-url = "https://www.comic-earthstar.jp/json/contents/detail/yamanosusume.json"
-query = ".episodes[0].comic_episode_title"
-link = "https://www.comic-earthstar.jp/detail/yamanosusume/"
-description = "{matched}"
-
-[[items]]
-type = "rss"
-name = "チェンソーマン 第二部"
-url = "https://shonenjumpplus.com/rss/series/3270375685341574005"
-include = ["https"]
-link = "{matched}"
-
-[[items]]
-type = "html"
-name = "parlor"
-url = "https://ebookjapan.yahoo.co.jp/books/527002/"
-selector = "h1.title-main__heading"
-
-[[items]]
-type = "rss"
-name = "恋愛代行"
-url = "https://shonenjumpplus.com/rss/series/4856001361264520000"
-include = ["https"]
-link = "{matched}"
+url = "https://comic-earthstar.com/rss/series/14079602755508978379"
 
 [[items]]
 type = "html"
 name = "ヤニねこ"
-url = "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93"
-selector = "ul time.mod-episode-date"
-link = "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93"
+url = "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93?sort=newer"
+selector = "time.mod-episode-date"
+link = "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93?sort=newer"
+
+[[items]]
+type = "html"
+name = "ポッピン・ポッピン・ペナルティ"
+url = "https://yanmaga.jp/comics/%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9A%E3%83%8A%E3%83%AB%E3%83%86%E3%82%A3?sort=newer"
+selector = "time.mod-episode-date"
+link = "https://yanmaga.jp/comics/%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9A%E3%83%8A%E3%83%AB%E3%83%86%E3%82%A3?sort=newer"
