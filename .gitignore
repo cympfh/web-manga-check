@@ -1,2 +1,8 @@
 resource/db
 rss.xml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+.mypy_cache/
