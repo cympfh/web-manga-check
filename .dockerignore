@@ -1,0 +1,15 @@
+.git
+.github
+.pytest_cache
+.venv
+__pycache__
+*.pyc
+*.pyo
+rss.xml
+resource
+script
+tests
+Makefile
+README.md
+docker-compose.yml
+requirements-dev.txt

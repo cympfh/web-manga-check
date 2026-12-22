@@ -1,14 +1,16 @@
-test:
-	cuminc ./config.cumin >/dev/null
+PYTHON ?= python3
+export PYTHONPATH := $(CURDIR)
 
-init:
-	bash ./script/init
+.PHONY: check serve test docker
 
 check:
-	bash ./script/check
-
-rss:
-	bash ./script/rss > rss.xml
+	$(PYTHON) -m web_manga_check check
 
 serve:
-	bash ./script/serve
+	$(PYTHON) -m web_manga_check serve
+
+test:
+	$(PYTHON) -m pytest -q
+
+docker:
+	docker build -t web-manga-check .
