@@ -74,3 +74,10 @@ name = "ヤニねこ"
 url = "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93?sort=newer"
 selector = "time.mod-episode-date"
 link = "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93?sort=newer"
+
+[[items]]
+type = "html"
+name = "ポッピン・ポッピン・ペナルティ"
+url = "https://yanmaga.jp/comics/%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9A%E3%83%8A%E3%83%AB%E3%83%86%E3%82%A3?sort=newer"
+selector = "time.mod-episode-date"
+link = "https://yanmaga.jp/comics/%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9A%E3%83%8A%E3%83%AB%E3%83%86%E3%82%A3?sort=newer"

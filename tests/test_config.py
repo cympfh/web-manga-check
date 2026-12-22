@@ -16,12 +16,13 @@ EXPECTED = [
     ("json", "鍋に弾丸を受けながら", "https://comic-walker.com/api/contents/details/work?workCode=KC_003969_S"),
     ("rss", "ヤマノススメ", "https://comic-earthstar.com/rss/series/14079602755508978379"),
     ("html", "ヤニねこ", "https://yanmaga.jp/comics/%E3%83%A4%E3%83%8B%E3%81%AD%E3%81%93?sort=newer"),
+    ("html", "ポッピン・ポッピン・ペナルティ", "https://yanmaga.jp/comics/%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3_%E3%83%9A%E3%83%8A%E3%83%AB%E3%83%86%E3%82%A3?sort=newer"),
 ]
 
 
-def test_audited_config_has_exactly_10_active_works(repo_root: Path) -> None:
+def test_audited_config_has_exactly_11_active_works(repo_root: Path) -> None:
     config = load_config(repo_root / "config.toml")
-    assert len(config.items) == 10
+    assert len(config.items) == 11
     got = [(item.type, item.name, item.url) for item in config.items]
     assert got == EXPECTED
 
@@ -54,6 +55,10 @@ def test_json_and_html_fields_preserved(repo_root: Path) -> None:
     yanineko = next(item for item in config.items if item.name == "ヤニねこ")
     assert yanineko.selector == "time.mod-episode-date"
     assert "sort=newer" in yanineko.url
+
+    poppin = next(item for item in config.items if item.name == "ポッピン・ポッピン・ペナルティ")
+    assert poppin.selector == "time.mod-episode-date"
+    assert "sort=newer" in poppin.url
 
 
 def test_load_config_rejects_unknown_type(tmp_path: Path) -> None:
